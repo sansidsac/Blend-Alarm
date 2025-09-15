@@ -11,7 +11,6 @@ import {
     View,
 } from 'react-native';
 import { Button } from '../../components/Button';
-import { Card } from '../../components/Card';
 import { borderRadius, colors, fontSize, spacing } from '../../constants/theme';
 import { useApp } from '../../context/AppContext';
 import { PunishmentTask } from '../../types';
@@ -59,30 +58,17 @@ export default function PunishmentScreen() {
 
   const handleStartPunishment = async () => {
     if (!selectedType) {
-      Alert.alert('Error', 'Please select a punishment type');
+      Alert.alert('⚠️ Selection Required', 'Please choose your punishment challenge!');
       return;
     }
 
     setLoading(true);
     try {
       await startPunishment(selectedType);
-      // Navigate to the specific punishment screen
-      switch (selectedType) {
-        case 'typing':
-          router.push('/punishment/typing');
-          break;
-        case 'memory':
-          router.push('/punishment/memory');
-          break;
-        case 'voice':
-          router.push('/punishment/voice');
-          break;
-        case 'math':
-          router.push('/punishment/math');
-          break;
-      }
+      // Navigate to the specific punishment screen  
+      router.push(`/punishment/${selectedType}`);
     } catch (error) {
-      Alert.alert('Error', 'Failed to start punishment');
+      Alert.alert('❌ Error', 'Failed to start punishment challenge');
     } finally {
       setLoading(false);
     }
@@ -104,21 +90,33 @@ export default function PunishmentScreen() {
   return (
     <SafeAreaView style={styles.container}>
       <LinearGradient
-        colors={[colors.error, colors.secondary]}
+        colors={['#667eea', '#764ba2', '#f093fb']}
         style={styles.gradient}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
       >
+        {/* Enhanced Header */}
         <View style={styles.header}>
-          <Text style={styles.title}>⚡ PUNISHMENT TIME ⚡</Text>
-          <Text style={styles.subtitle}>
-            You overslept! Choose your punishment to regain freedom.
-          </Text>
+          <View style={styles.titleContainer}>
+            <Text style={styles.title}>⚡ PUNISHMENT TIME ⚡</Text>
+            <Text style={styles.subtitle}>
+              🛌 You overslept! Choose your challenge to regain freedom 🌅
+            </Text>
+          </View>
+          
+          <View style={styles.motivationBadge}>
+            <Text style={styles.motivationText}>💪 Rise and Shine!</Text>
+          </View>
         </View>
 
         <View style={styles.content}>
-          <Text style={styles.sectionTitle}>Select Your Punishment:</Text>
+          <View style={styles.sectionHeader}>
+            <Text style={styles.sectionTitle}>🎯 Select Your Challenge:</Text>
+            <Text style={styles.sectionSubtitle}>Choose wisely - each has its own difficulty!</Text>
+          </View>
           
           <View style={styles.punishmentGrid}>
-            {punishments.map((punishment) => (
+            {punishments.map((punishment, index) => (
               <TouchableOpacity
                 key={punishment.type}
                 style={[
@@ -127,11 +125,17 @@ export default function PunishmentScreen() {
                 ]}
                 onPress={() => setSelectedType(punishment.type)}
               >
-                <Card style={styles.cardContent}>
-                  <View style={[styles.iconContainer, { backgroundColor: punishment.color + '20' }]}>
+                <LinearGradient
+                  colors={selectedType === punishment.type 
+                    ? ['rgba(255,255,255,0.3)', 'rgba(255,255,255,0.1)']
+                    : ['rgba(255,255,255,0.2)', 'rgba(255,255,255,0.05)']
+                  }
+                  style={styles.cardGradient}
+                >
+                  <View style={[styles.iconContainer, { backgroundColor: punishment.color + '30' }]}>
                     <Ionicons 
                       name={punishment.icon as any} 
-                      size={32} 
+                      size={40} 
                       color={punishment.color} 
                     />
                   </View>
@@ -141,54 +145,59 @@ export default function PunishmentScreen() {
                     {punishment.description}
                   </Text>
                   
-                  <View style={styles.difficultyBadge}>
+                  <View style={[styles.difficultyBadge, { backgroundColor: getDifficultyColor(punishment.difficulty) + '20' }]}>
                     <Text style={[
                       styles.difficultyText, 
                       { color: getDifficultyColor(punishment.difficulty) }
                     ]}>
-                      {punishment.difficulty}
+                      🎮 {punishment.difficulty}
                     </Text>
                   </View>
 
                   {selectedType === punishment.type && (
                     <View style={styles.selectedIndicator}>
-                      <Ionicons name="checkmark-circle" size={24} color={colors.success} />
+                      <Ionicons name="checkmark-circle" size={28} color={colors.success} />
                     </View>
                   )}
-                </Card>
+                </LinearGradient>
               </TouchableOpacity>
             ))}
           </View>
 
-          <View style={styles.warningBox}>
-            <Ionicons name="warning" size={20} color={colors.accent} />
-            <Text style={styles.warningText}>
-              You cannot skip this task or close the app until completed!
-            </Text>
-          </View>
+          <View style={styles.actionSection}>
+            <View style={styles.warningBox}>
+              <Ionicons name="warning" size={24} color="#ff6b6b" />
+              <Text style={styles.warningText}>
+                💭 Complete your challenge to prove you're truly awake!
+              </Text>
+            </View>
 
-          <View style={styles.buttonContainer}>
             <Button
-              title="Start Punishment"
+              title={loading ? "⏳ Preparing..." : selectedType ? `🚀 Start ${selectedType} Challenge!` : "🎯 Choose a Challenge First"}
               onPress={handleStartPunishment}
               loading={loading}
               disabled={!selectedType}
-              style={styles.startButton}
-              gradient
+              style={[styles.startButton, selectedType && styles.readyButton]}
+              size="large"
+              gradient={!!selectedType}
             />
-            
-            <Button
-              title="I'll Take a Harder One!"
-              variant="outline"
+
+            <TouchableOpacity 
+              style={styles.exitButton}
               onPress={() => {
-                // Randomly select a harder punishment
-                const hardPunishments = punishments.filter(p => p.difficulty === 'Hard');
-                if (hardPunishments.length > 0) {
-                  setSelectedType(hardPunishments[0].type);
-                }
+                Alert.alert(
+                  '🏃‍♂️ Give Up?', 
+                  'Are you sure you want to exit? Your group is counting on you!',
+                  [
+                    { text: 'Stay and Fight!', style: 'cancel' },
+                    { text: 'Exit', style: 'destructive', onPress: () => router.back() }
+                  ]
+                );
               }}
-              style={styles.harderButton}
-            />
+            >
+              <Ionicons name="arrow-back" size={20} color="rgba(255,255,255,0.8)" />
+              <Text style={styles.exitText}>🏃‍♂️ Give Up</Text>
+            </TouchableOpacity>
           </View>
         </View>
       </LinearGradient>
@@ -210,11 +219,14 @@ const styles = StyleSheet.create({
     paddingBottom: spacing.lg,
   },
   title: {
-    fontSize: fontSize['3xl'],
-    fontWeight: '700',
+    fontSize: fontSize['4xl'],
+    fontWeight: '800',
     color: colors.background,
     textAlign: 'center',
     marginBottom: spacing.sm,
+    textShadowColor: 'rgba(0,0,0,0.3)',
+    textShadowOffset: { width: 2, height: 2 },
+    textShadowRadius: 8,
   },
   subtitle: {
     fontSize: fontSize.lg,
@@ -296,10 +308,10 @@ const styles = StyleSheet.create({
   },
   warningText: {
     flex: 1,
-    fontSize: fontSize.sm,
-    color: colors.background,
+    fontSize: fontSize.base,
+    color: '#ff6b6b',
     marginLeft: spacing.sm,
-    fontWeight: '500',
+    fontWeight: '600',
   },
   buttonContainer: {
     gap: spacing.md,
@@ -310,5 +322,68 @@ const styles = StyleSheet.create({
   },
   harderButton: {
     borderColor: colors.background,
+  },
+  // Enhanced UI Styles
+  titleContainer: {
+    alignItems: 'center',
+    marginBottom: spacing.md,
+  },
+  motivationBadge: {
+    backgroundColor: 'rgba(255,255,255,0.2)',
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.sm,
+    borderRadius: borderRadius.lg,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.3)',
+  },
+  motivationText: {
+    color: colors.background,
+    fontSize: fontSize.base,
+    fontWeight: '600',
+  },
+  sectionHeader: {
+    alignItems: 'center',
+    marginBottom: spacing.lg,
+  },
+  sectionSubtitle: {
+    fontSize: fontSize.sm,
+    color: 'rgba(255,255,255,0.9)',
+    textAlign: 'center',
+    marginTop: spacing.sm,
+  },
+  cardGradient: {
+    padding: spacing.md,
+    borderRadius: borderRadius.lg,
+    alignItems: 'center',
+    minHeight: 160,
+    justifyContent: 'space-between',
+  },
+  actionSection: {
+    gap: spacing.lg,
+    paddingBottom: spacing.xl,
+  },
+  readyButton: {
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.3,
+    shadowRadius: 16,
+    elevation: 12,
+  },
+  exitButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'rgba(255,255,255,0.1)',
+    paddingVertical: spacing.md,
+    paddingHorizontal: spacing.lg,
+    borderRadius: borderRadius.lg,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.2)',
+  },
+  exitText: {
+    color: 'rgba(255,255,255,0.8)',
+    fontSize: fontSize.base,
+    marginLeft: spacing.sm,
+    fontWeight: '500',
   },
 });

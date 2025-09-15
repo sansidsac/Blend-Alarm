@@ -19,6 +19,18 @@ export const colors = {
   borderDark: '#374151',
 };
 
+// Enhanced gradients for beautiful UI
+export const gradients = {
+  primary: ['#667eea', '#764ba2'],
+  secondary: ['#f093fb', '#f5576c'],
+  success: ['#4facfe', '#00f2fe'],
+  error: ['#ff6b6b', '#ee5a24'],
+  warning: ['#feca57', '#ff9ff3'],
+  sunset: ['#667eea', '#764ba2', '#f093fb'],
+  ocean: ['#667eea', '#764ba2'],
+  fire: ['#ff6b6b', '#ee5a24', '#feca57'],
+};
+
 export const spacing = {
   xs: 4,
   sm: 8,

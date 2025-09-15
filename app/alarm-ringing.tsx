@@ -10,7 +10,7 @@ import {
     Text,
     TouchableOpacity,
     Vibration,
-    View,
+    View
 } from 'react-native';
 import { Button } from '../components/Button';
 import { Card } from '../components/Card';
@@ -164,7 +164,7 @@ export default function AlarmRingingScreen() {
             text: 'Accept Punishment',
             onPress: () => {
               Vibration.cancel();
-              router.replace('/punishment/index');
+              router.push('/punishment');
             }
           }
         ],
@@ -176,8 +176,8 @@ export default function AlarmRingingScreen() {
   const handleAllResponded = () => {
     Vibration.cancel();
     Alert.alert(
-      'Success!',
-      'Everyone woke up on time! Great job team!',
+      '🎉 Success!',
+      'Everyone woke up on time! Great job team! 🌟',
       [
         {
           text: 'Continue',
@@ -200,133 +200,261 @@ export default function AlarmRingingScreen() {
   return (
     <SafeAreaView style={styles.container}>
       <LinearGradient
-        colors={hasResponded ? [colors.success, colors.primary] : [colors.error, colors.secondary]}
+        colors={hasResponded 
+          ? ['#667eea', '#764ba2', '#f093fb'] 
+          : ['#ff6b6b', '#ee5a24', '#feca57']
+        }
         style={styles.gradient}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
       >
+        {/* Animated Background Elements */}
+        <View style={styles.backgroundElements}>
+          <Animated.View 
+            style={[
+              styles.floatingElement,
+              styles.element1,
+              { transform: [{ scale: pulseAnim }, { rotate: `${timeLeft * 6}deg` }] }
+            ]}
+          />
+          <Animated.View 
+            style={[
+              styles.floatingElement,
+              styles.element2,
+              { transform: [{ scale: pulseAnim }, { rotate: `${-timeLeft * 4}deg` }] }
+            ]}
+          />
+          <Animated.View 
+            style={[
+              styles.floatingElement,
+              styles.element3,
+              { transform: [{ scale: pulseAnim }, { rotate: `${timeLeft * 8}deg` }] }
+            ]}
+          />
+        </View>
+
         <Animated.View 
           style={[
             styles.content,
             { transform: [{ translateX: shakeAnim }] }
           ]}
         >
-          {/* Alarm Header */}
+          {/* Enhanced Alarm Header */}
           <View style={styles.header}>
-            <Animated.View 
-              style={[
-                styles.alarmIcon,
-                { transform: [{ scale: pulseAnim }] }
-              ]}
-            >
-              <Ionicons 
-                name="alarm" 
-                size={64} 
-                color={colors.background} 
+            <View style={styles.alarmIconContainer}>
+              <Animated.View 
+                style={[
+                  styles.alarmIconGlow,
+                  { transform: [{ scale: pulseAnim }] }
+                ]}
               />
-            </Animated.View>
-            <Text style={styles.alarmTitle}>{alarmName}</Text>
-            <Text style={styles.alarmTime}>{alarmTime}</Text>
+              <Animated.View 
+                style={[
+                  styles.alarmIcon,
+                  { transform: [{ scale: pulseAnim }, { rotate: `${timeLeft * 3}deg` }] }
+                ]}
+              >
+                <LinearGradient
+                  colors={['#ffffff', '#f8f9fa']}
+                  style={styles.iconGradient}
+                >
+                  <Ionicons 
+                    name="alarm" 
+                    size={72} 
+                    color={hasResponded ? '#28a745' : '#dc3545'} 
+                  />
+                </LinearGradient>
+              </Animated.View>
+            </View>
+            
+            <View style={styles.headerTextContainer}>
+              <Text style={styles.alarmTitle}>{alarmName}</Text>
+              <View style={styles.timeContainer}>
+                <Ionicons name="time" size={20} color="rgba(255,255,255,0.9)" />
+                <Text style={styles.alarmTime}>{alarmTime}</Text>
+              </View>
+            </View>
           </View>
 
-          {/* Countdown */}
-          <Card style={styles.countdownCard}>
-            <Text style={styles.countdownLabel}>
-              {hasResponded ? 'Waiting for others...' : 'Time to respond:'}
-            </Text>
-            <Text style={[
-              styles.countdownTime,
-              { color: timeLeft <= 10 ? colors.error : colors.text }
-            ]}>
-              {formatTime(timeLeft)}
-            </Text>
+          {/* Enhanced Countdown */}
+          <Card style={[styles.countdownCard, styles.glassCard]}>
+            <View style={styles.countdownHeader}>
+              <Ionicons 
+                name={hasResponded ? "checkmark-circle" : "timer"} 
+                size={24} 
+                color={hasResponded ? colors.success : colors.error} 
+              />
+              <Text style={styles.countdownLabel}>
+                {hasResponded ? '✅ Waiting for others...' : '⏰ Time to respond:'}
+              </Text>
+            </View>
+            <View style={styles.timerContainer}>
+              <Text style={[
+                styles.countdownTime,
+                { 
+                  color: timeLeft <= 10 ? '#ff3b30' : timeLeft <= 30 ? '#ff9500' : '#007aff',
+                  textShadowColor: 'rgba(0,0,0,0.3)',
+                  textShadowOffset: { width: 2, height: 2 },
+                  textShadowRadius: 4,
+                }
+              ]}>
+                {formatTime(timeLeft)}
+              </Text>
+              <View style={[styles.progressBar, { backgroundColor: 'rgba(255,255,255,0.3)' }]}>
+                <View 
+                  style={[
+                    styles.progressFill, 
+                    { 
+                      width: `${(timeLeft / 60) * 100}%`,
+                      backgroundColor: timeLeft <= 10 ? '#ff3b30' : timeLeft <= 30 ? '#ff9500' : '#007aff'
+                    }
+                  ]} 
+                />
+              </View>
+            </View>
             
             {!hasResponded && (
-              <Text style={styles.countdownWarning}>
-                Respond now or face punishment!
-              </Text>
+              <View style={styles.urgencyContainer}>
+                <Text style={styles.countdownWarning}>
+                  {timeLeft <= 10 ? '🚨 URGENT! ' : timeLeft <= 30 ? '⚠️ Hurry! ' : '💭 '}
+                  Respond now or face punishment!
+                </Text>
+              </View>
             )}
           </Card>
 
-          {/* Group Status */}
-          <Card style={styles.groupCard}>
-            <Text style={styles.groupTitle}>Group Status</Text>
+          {/* Enhanced Group Status */}
+          <Card style={[styles.groupCard, styles.glassCard]}>
+            <View style={styles.groupHeader}>
+              <Ionicons name="people" size={24} color={colors.primary} />
+              <Text style={styles.groupTitle}>Group Status</Text>
+              <View style={styles.responseBadge}>
+                <Text style={styles.badgeText}>
+                  {groupStatuses.filter(s => s.hasResponded).length}/{groupStatuses.length}
+                </Text>
+              </View>
+            </View>
+            
             <View style={styles.membersGrid}>
-              {groupStatuses.map((status) => (
-                <View key={status.user.id} style={styles.memberStatus}>
-                  <UserAvatar 
-                    user={status.user} 
-                    size="medium"
-                    showName
-                  />
-                  <View style={[
-                    styles.statusIndicator,
-                    { backgroundColor: getResponseColor(status.hasResponded) }
-                  ]}>
-                    <Ionicons 
-                      name={status.hasResponded ? "checkmark" : "close"} 
-                      size={12} 
-                      color={colors.background} 
+              {groupStatuses.map((status, index) => (
+                <Animated.View 
+                  key={status.user.id} 
+                  style={[
+                    styles.memberStatus,
+                    {
+                      transform: [{ 
+                        scale: status.hasResponded ? 1 : pulseAnim 
+                      }]
+                    }
+                  ]}
+                >
+                  <View style={styles.avatarContainer}>
+                    <UserAvatar 
+                      user={status.user} 
+                      size="medium"
+                      showName
                     />
+                    <View style={[
+                      styles.statusIndicator,
+                      { 
+                        backgroundColor: getResponseColor(status.hasResponded),
+                        shadowColor: getResponseColor(status.hasResponded),
+                        shadowOffset: { width: 0, height: 2 },
+                        shadowOpacity: 0.5,
+                        shadowRadius: 4,
+                        elevation: 5,
+                      }
+                    ]}>
+                      <Ionicons 
+                        name={status.hasResponded ? "checkmark" : "close"} 
+                        size={12} 
+                        color={colors.background} 
+                      />
+                    </View>
                   </View>
+                  
                   {status.hasResponded && status.responseTime && (
-                    <Text style={styles.responseTime}>
-                      {status.responseTime.toLocaleTimeString([], { 
-                        hour: '2-digit', 
-                        minute: '2-digit',
-                        second: '2-digit'
-                      })}
-                    </Text>
+                    <View style={styles.responseTimeContainer}>
+                      <Ionicons name="time" size={12} color={colors.success} />
+                      <Text style={styles.responseTime}>
+                        {status.responseTime.toLocaleTimeString([], { 
+                          hour: '2-digit', 
+                          minute: '2-digit',
+                          second: '2-digit'
+                        })}
+                      </Text>
+                    </View>
                   )}
-                </View>
+                </Animated.View>
               ))}
             </View>
             
             <View style={styles.groupSummary}>
-              <Text style={styles.summaryText}>
-                {groupStatuses.filter(s => s.hasResponded).length} of {groupStatuses.length} responded
-              </Text>
+              <LinearGradient
+                colors={['rgba(255,255,255,0.1)', 'rgba(255,255,255,0.05)']}
+                style={styles.summaryGradient}
+              >
+                <Ionicons 
+                  name={groupStatuses.every(s => s.hasResponded) ? "checkmark-circle" : "time"} 
+                  size={16} 
+                  color={groupStatuses.every(s => s.hasResponded) ? colors.success : colors.warning} 
+                />
+                <Text style={styles.summaryText}>
+                  {groupStatuses.filter(s => s.hasResponded).length} of {groupStatuses.length} members responded
+                </Text>
+              </LinearGradient>
             </View>
           </Card>
 
-          {/* Action Buttons */}
+          {/* Enhanced Action Buttons */}
           <View style={styles.buttonContainer}>
             {!hasResponded ? (
-              <Button
-                title="I'm Awake!"
-                onPress={handleDismiss}
-                style={styles.dismissButton}
-                size="large"
-                gradient
-              />
+              <Animated.View style={{ transform: [{ scale: pulseAnim }] }}>
+                <Button
+                  title="🌅 I'm Awake!"
+                  onPress={handleDismiss}
+                  style={[styles.dismissButton, styles.primaryActionButton]}
+                  size="large"
+                  gradient
+                />
+              </Animated.View>
             ) : (
-              <View style={styles.waitingContainer}>
-                <Ionicons name="checkmark-circle" size={24} color={colors.background} />
-                <Text style={styles.waitingText}>
-                  You responded! Waiting for others...
-                </Text>
+              <View style={[styles.waitingContainer, styles.glassCard]}>
+                <View style={styles.checkmarkContainer}>
+                  <Ionicons name="checkmark-circle" size={32} color={colors.success} />
+                </View>
+                <View>
+                  <Text style={styles.waitingText}>
+                    ✅ You're awake!
+                  </Text>
+                  <Text style={styles.waitingSubtext}>
+                    Waiting for your teammates...
+                  </Text>
+                </View>
               </View>
             )}
             
             <TouchableOpacity 
-              style={styles.snoozeButton}
+              style={[styles.snoozeButton, styles.dangerButton]}
               onPress={() => {
                 Alert.alert(
-                  'Snooze Warning',
-                  'Snoozing will disappoint your group and may result in punishment!',
+                  '😴 Snooze Warning',
+                  'Snoozing will disappoint your group and may result in punishment! Are you sure?',
                   [
                     { text: 'Cancel', style: 'cancel' },
                     { 
                       text: 'Snooze Anyway', 
                       style: 'destructive',
                       onPress: () => {
-                        router.replace('/punishment/index');
+                        router.push('/punishment');
                       }
                     }
                   ]
                 );
               }}
             >
-              <Ionicons name="time-outline" size={20} color={colors.background} />
-              <Text style={styles.snoozeText}>Snooze (Risky!)</Text>
+              <Ionicons name="bed" size={20} color="rgba(255,255,255,0.9)" />
+              <Text style={styles.snoozeText}>😴 Snooze (Risky!)</Text>
             </TouchableOpacity>
           </View>
 
@@ -365,16 +493,20 @@ const styles = StyleSheet.create({
     marginBottom: spacing.lg,
   },
   alarmTitle: {
-    fontSize: fontSize['3xl'],
-    fontWeight: '700',
+    fontSize: fontSize['4xl'],
+    fontWeight: '800',
     color: colors.background,
     textAlign: 'center',
-    marginBottom: spacing.sm,
+    marginBottom: spacing.xs,
+    textShadowColor: 'rgba(0,0,0,0.3)',
+    textShadowOffset: { width: 2, height: 2 },
+    textShadowRadius: 8,
   },
   alarmTime: {
-    fontSize: fontSize.xl,
-    color: colors.background,
-    opacity: 0.9,
+    fontSize: fontSize.lg,
+    color: 'rgba(255,255,255,0.95)',
+    fontWeight: '600',
+    marginLeft: spacing.sm,
   },
   countdownCard: {
     alignItems: 'center',
@@ -382,13 +514,15 @@ const styles = StyleSheet.create({
   },
   countdownLabel: {
     fontSize: fontSize.base,
-    color: colors.textSecondary,
-    marginBottom: spacing.sm,
+    color: colors.text,
+    marginLeft: spacing.sm,
+    fontWeight: '600',
   },
   countdownTime: {
-    fontSize: fontSize['4xl'],
-    fontWeight: '700',
+    fontSize: 64,
+    fontWeight: '800',
     marginBottom: spacing.sm,
+    fontFamily: 'monospace',
   },
   countdownWarning: {
     fontSize: fontSize.sm,
@@ -442,8 +576,9 @@ const styles = StyleSheet.create({
   },
   summaryText: {
     fontSize: fontSize.base,
-    color: colors.text,
-    fontWeight: '500',
+    color: colors.background,
+    fontWeight: '600',
+    marginLeft: spacing.sm,
   },
   buttonContainer: {
     gap: spacing.md,
@@ -495,5 +630,179 @@ const styles = StyleSheet.create({
     color: colors.error,
     marginLeft: spacing.sm,
     fontWeight: '600',
+  },
+  // Enhanced UI Styles
+  backgroundElements: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    zIndex: 0,
+  },
+  floatingElement: {
+    position: 'absolute',
+    width: 80,
+    height: 80,
+    borderRadius: 40,
+    backgroundColor: 'rgba(255, 255, 255, 0.1)',
+  },
+  element1: {
+    top: '10%',
+    left: '10%',
+    width: 60,
+    height: 60,
+    borderRadius: 30,
+  },
+  element2: {
+    top: '20%',
+    right: '15%',
+    width: 100,
+    height: 100,
+    borderRadius: 50,
+  },
+  element3: {
+    bottom: '15%',
+    left: '20%',
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+  },
+  alarmIconContainer: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: spacing.lg,
+    position: 'relative',
+  },
+  alarmIconGlow: {
+    position: 'absolute',
+    width: 140,
+    height: 140,
+    borderRadius: 70,
+    backgroundColor: 'rgba(255, 255, 255, 0.2)',
+    zIndex: 0,
+  },
+  iconGradient: {
+    width: 100,
+    height: 100,
+    borderRadius: 50,
+    alignItems: 'center',
+    justifyContent: 'center',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 10 },
+    shadowOpacity: 0.3,
+    shadowRadius: 20,
+    elevation: 15,
+  },
+  headerTextContainer: {
+    alignItems: 'center',
+  },
+  timeContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: 'rgba(255, 255, 255, 0.2)',
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+    borderRadius: borderRadius.lg,
+    marginTop: spacing.sm,
+  },
+  glassCard: {
+    backgroundColor: 'rgba(255, 255, 255, 0.25)',
+    borderColor: 'rgba(255, 255, 255, 0.3)',
+    borderWidth: 1,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.15,
+    shadowRadius: 20,
+    elevation: 10,
+  },
+  countdownHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: spacing.md,
+  },
+  timerContainer: {
+    alignItems: 'center',
+    marginBottom: spacing.sm,
+  },
+  progressBar: {
+    width: '100%',
+    height: 8,
+    borderRadius: 4,
+    marginTop: spacing.sm,
+    overflow: 'hidden',
+  },
+  progressFill: {
+    height: '100%',
+    borderRadius: 4,
+  },
+  urgencyContainer: {
+    backgroundColor: 'rgba(255, 59, 48, 0.15)',
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+    borderRadius: borderRadius.md,
+    borderWidth: 1,
+    borderColor: 'rgba(255, 59, 48, 0.3)',
+  },
+  groupHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: spacing.md,
+  },
+  responseBadge: {
+    backgroundColor: colors.primary,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: spacing.xs,
+    borderRadius: borderRadius.md,
+    minWidth: 30,
+    alignItems: 'center',
+  },
+  badgeText: {
+    color: colors.background,
+    fontSize: fontSize.sm,
+    fontWeight: '700',
+  },
+  avatarContainer: {
+    position: 'relative',
+    alignItems: 'center',
+  },
+  responseTimeContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: 'rgba(40, 167, 69, 0.1)',
+    paddingHorizontal: spacing.xs,
+    paddingVertical: 2,
+    borderRadius: borderRadius.sm,
+    marginTop: spacing.xs,
+  },
+  summaryGradient: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+    borderRadius: borderRadius.md,
+  },
+  primaryActionButton: {
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.3,
+    shadowRadius: 16,
+    elevation: 12,
+  },
+  checkmarkContainer: {
+    marginRight: spacing.md,
+  },
+  waitingSubtext: {
+    fontSize: fontSize.sm,
+    color: 'rgba(255,255,255,0.8)',
+    marginTop: 2,
+  },
+  dangerButton: {
+    backgroundColor: 'rgba(255, 59, 48, 0.2)',
+    borderColor: 'rgba(255, 59, 48, 0.4)',
+    borderWidth: 1,
   },
 });
